@@ -88,11 +88,29 @@ def model_path(name):
     return os.path.join(MODEL_DIR, "model_" + name.lower().replace(" ", "_") + ".joblib")
 
 
+
 def load_data(path=DATA_FILE):
+    # Periksa apakah file dataset tersedia
+    if not os.path.exists(path):
+        raise FileNotFoundError(
+            f"Dataset tidak ditemukan: {path}. "
+            "Pastikan file CSV sudah diunggah ke repository "
+            "dan nama filenya sesuai."
+        )
+
+    # Membaca dataset
     df = pd.read_csv(path)
+
+    # Mengolah tanggal panen
     df["harvest_date"] = pd.to_datetime(df["harvest_date"])
+
+    # Membuat kolom bulan panen
     df["bulan_panen"] = df["harvest_date"].dt.month
-    return df.dropna(subset=FEATURES + [TARGET]).reset_index(drop=True)
+
+    # Menghapus data kosong pada fitur dan target
+    return df.dropna(
+        subset=FEATURES + [TARGET]
+    ).reset_index(drop=True)
 
 
 def load_params(name):
